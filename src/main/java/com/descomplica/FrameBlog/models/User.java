@@ -1,40 +1,38 @@
 package com.descomplica.FrameBlog.models;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Table;
-import org.springframework.data.annotation.Id;
+import com.descomplica.FrameBlog.deserializers.CustomAuthorityDeserializer;
+import com.descomplica.FrameBlog.enums.RoleEnum;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import jakarta.persistence.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
+import java.util.List;
 
 @Entity
 @Table(name = "User")
-
-public class User {
+public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long userId;
-
     private String name;
-
     private String email;
-
+    private String username;
     private String password;
-
-    private String RoleEnum;
+    private RoleEnum role;
 
     public User() {
-
     }
-
-    public User(final Long userId,final String name, final String email, final String password, final String roleEnum) {
+    public User(final Long userId, final String name, final String email, final String username, final String password, final RoleEnum role) {
         this.userId = userId;
         this.name = name;
         this.email = email;
+        this.username = username;
         this.password = password;
-        RoleEnum = roleEnum;
-
+        this.role = role;
     }
-
 
     public Long getUserId() {
         return userId;
@@ -60,22 +58,63 @@ public class User {
         this.email = email;
     }
 
-    public String getPassword() {
-        return password;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public void setPassword(String password) {
         this.password = password;
     }
 
-    public String getRoleEnum() {
-        return RoleEnum;
+    public RoleEnum getRole() {
+        return role;
     }
 
-    public void setRoleEnum(String roleEnum) {
-        RoleEnum = roleEnum;
+    public void setRole(RoleEnum role) {
+        this.role = role;
     }
 
-    public String getRole() {
+    @Override
+    @JsonDeserialize(using = CustomAuthorityDeserializer.class)
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (this.role == RoleEnum.ADMIN) {
+            return List.of(
+                    new SimpleGrantedAuthority("ROLE_ADMIN"),
+                    new SimpleGrantedAuthority("ROLE_USER")
+            );
+        }
+        return List.of(
+                new SimpleGrantedAuthority("ROLE_USER")
+        );
+    }
+
+    @Override
+    public String getPassword() {
+        return this.password;
+    }
+
+    @Override
+    public String getUsername() {
+        return this.username;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
     }
 }
