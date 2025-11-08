@@ -11,8 +11,6 @@ public interface UserService {
 
     List<User> getAll();
 
-    List<User> getALL();
-
     User get(Long id);
 
     User update(Long id, User user);

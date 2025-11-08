@@ -12,5 +12,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     User findByUsername(String login);
 
-    List<User> findALL();
+    List<User> findAll();
 }
